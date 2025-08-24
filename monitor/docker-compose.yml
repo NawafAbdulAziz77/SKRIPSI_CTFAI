@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  prometheus:
+    image: prom/prometheus
+    container_name: prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+    volumes:
+      - ./prometheus:/etc/prometheus
+      - prom_data:/prometheus
+    environment:
+      - VIRTUAL_HOST=prometheus.ctfai.my.id
+      - LETSENCRYPT_HOST=prometheus.ctfai.my.id
+      - LETSENCRYPT_EMAIL=youremail@example.com
+    labels:
+      - "com.github.jrcs.letsencrypt_nginx_proxy_companion.nginx_proxy=true"
+    networks:
+      - proxy-tier
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    volumes:
+      - grafana_data:/var/lib/grafana
+    environment:
+      - VIRTUAL_HOST=grafana.ctfai.my.id
+      - LETSENCRYPT_HOST=grafana.ctfai.my.id
+      - LETSENCRYPT_EMAIL=youremail@example.com
+    labels:
+      - "com.github.jrcs.letsencrypt_nginx_proxy_companion.nginx_proxy=true"
+    networks:
+      - proxy-tier
+
+volumes:
+  prom_data:
+  grafana_data:
+
+networks:
+  proxy-tier:
+    external: true
